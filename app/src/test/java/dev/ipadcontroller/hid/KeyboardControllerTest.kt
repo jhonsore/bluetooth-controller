@@ -20,24 +20,26 @@ class KeyboardControllerTest {
     }
 
     @Test
-    fun `each arrow produces the usage from SDD 5_3`() {
+    fun `each key produces the usage from SDD 5_3`() {
         val expected = mapOf(
-            Arrow.RIGHT to 0x4F,
-            Arrow.LEFT to 0x50,
-            Arrow.DOWN to 0x51,
-            Arrow.UP to 0x52,
+            Key.RIGHT to 0x4F,
+            Key.LEFT to 0x50,
+            Key.DOWN to 0x51,
+            Key.UP to 0x52,
+            Key.SPACE to 0x2C,
         )
-        for ((arrow, usage) in expected) {
+        assertEquals(Key.entries.toSet(), expected.keys)
+        for ((key, usage) in expected) {
             sent.clear()
-            keyboard.press(arrow)
+            keyboard.press(key)
             assertArrayEquals(byteArrayOf(0, 0, usage.toByte(), 0, 0, 0, 0, 0), sent.single())
         }
     }
 
     @Test
     fun `press then release sends key down and key up`() {
-        keyboard.press(Arrow.UP)
-        keyboard.release(Arrow.UP)
+        keyboard.press(Key.UP)
+        keyboard.release(Key.UP)
 
         assertEquals(2, sent.size)
         assertArrayEquals(byteArrayOf(0, 0, 0x52, 0, 0, 0, 0, 0), sent[0])
@@ -46,30 +48,39 @@ class KeyboardControllerTest {
     }
 
     @Test
-    fun `a new arrow replaces the previous one`() {
-        keyboard.press(Arrow.LEFT)
-        keyboard.press(Arrow.RIGHT)
+    fun `play button sends space down and up`() {
+        keyboard.press(Key.SPACE)
+        keyboard.release(Key.SPACE)
 
-        assertArrayEquals(byteArrayOf(0, 0, 0x4F, 0, 0, 0, 0, 0), sent.last())
-        assertEquals(Arrow.RIGHT, keyboard.pressed)
+        assertArrayEquals(byteArrayOf(0, 0, 0x2C, 0, 0, 0, 0, 0), sent[0])
+        assertArrayEquals(empty, sent[1])
     }
 
     @Test
-    fun `releasing a replaced arrow sends nothing`() {
-        keyboard.press(Arrow.LEFT)
-        keyboard.press(Arrow.RIGHT)
+    fun `a new key replaces the previous one`() {
+        keyboard.press(Key.LEFT)
+        keyboard.press(Key.SPACE)
+
+        assertArrayEquals(byteArrayOf(0, 0, 0x2C, 0, 0, 0, 0, 0), sent.last())
+        assertEquals(Key.SPACE, keyboard.pressed)
+    }
+
+    @Test
+    fun `releasing a replaced key sends nothing`() {
+        keyboard.press(Key.LEFT)
+        keyboard.press(Key.RIGHT)
         sent.clear()
 
-        keyboard.release(Arrow.LEFT)
+        keyboard.release(Key.LEFT)
         assertEquals(0, sent.size)
 
-        keyboard.release(Arrow.RIGHT)
+        keyboard.release(Key.RIGHT)
         assertArrayEquals(empty, sent.single())
     }
 
     @Test
     fun `releaseAll sends an empty report`() {
-        keyboard.press(Arrow.DOWN)
+        keyboard.press(Key.DOWN)
         keyboard.releaseAll()
 
         assertArrayEquals(empty, sent.last())

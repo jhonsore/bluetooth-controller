@@ -1,6 +1,9 @@
 package dev.ipadcontroller.hid
 
-/** Combined keyboard (Report ID 1) + mouse (Report ID 2) report descriptor — SDD §5.2. */
+/**
+ * Report descriptor from SDD §5.2: keyboard (Report ID 1) and mouse (Report ID 2, reserved for
+ * a future touchpad).
+ */
 object HidDescriptor {
 
     const val REPORT_ID_KEYBOARD = 1
@@ -67,9 +70,6 @@ object HidDescriptor {
     /** Keyboard report (8 bytes, without the Report ID): [modifiers, 0, k1..k6]. */
     fun keyboardReport(key: Byte = 0): ByteArray = byteArrayOf(0, 0, key, 0, 0, 0, 0, 0)
 
-    /** Mouse report (4 bytes, without the Report ID): [buttons, dx, dy, wheel], deltas as int8. */
-    fun mouseReport(buttons: Int = 0, dx: Int = 0, dy: Int = 0, wheel: Int = 0): ByteArray =
-        byteArrayOf(buttons.toByte(), dx.toByte(), dy.toByte(), wheel.toByte())
 
     private fun bytes(vararg values: Int) = ByteArray(values.size) { values[it].toByte() }
 }

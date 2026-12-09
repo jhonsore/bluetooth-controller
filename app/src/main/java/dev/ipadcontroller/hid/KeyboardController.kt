@@ -1,31 +1,34 @@
 package dev.ipadcontroller.hid
 
-/** Arrow keys and their HID usages (SDD §5.3). */
-enum class Arrow(val usage: Byte) {
+/** Keys the controller can send, with their HID usages (SDD §5.3). */
+enum class Key(val usage: Byte) {
     RIGHT(0x4F),
     LEFT(0x50),
     DOWN(0x51),
     UP(0x52),
+
+    /** Sent by the Play/Pause button: web players listen for keydown "Space". */
+    SPACE(0x2C),
 }
 
 /**
- * Translates arrow presses into keyboard reports (SDD §5.3, §6.1).
+ * Translates key presses into keyboard reports (SDD §5.3, §6).
  *
- * One arrow at a time: pressing a new arrow replaces the previous one, and releasing an
- * arrow that was already replaced sends nothing. Key repeat is done by the iPad.
+ * One key at a time: pressing a new key replaces the previous one, and releasing a key
+ * that was already replaced sends nothing. Key repeat is done by the iPad.
  */
 class KeyboardController(private val send: (ByteArray) -> Boolean) {
 
-    var pressed: Arrow? = null
+    var pressed: Key? = null
         private set
 
-    fun press(arrow: Arrow) {
-        pressed = arrow
-        send(HidDescriptor.keyboardReport(arrow.usage))
+    fun press(key: Key) {
+        pressed = key
+        send(HidDescriptor.keyboardReport(key.usage))
     }
 
-    fun release(arrow: Arrow) {
-        if (pressed == arrow) releaseAll()
+    fun release(key: Key) {
+        if (pressed == key) releaseAll()
     }
 
     /** RF-11: sends an empty report so no key stays held on the iPad. */

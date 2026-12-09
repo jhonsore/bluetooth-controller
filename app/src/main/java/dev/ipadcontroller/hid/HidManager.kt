@@ -97,20 +97,12 @@ class HidManager(context: Context) {
     fun sendKeyboardReport(report: ByteArray): Boolean =
         send(HidDescriptor.REPORT_ID_KEYBOARD, report)
 
-    /** Sends a 4-byte mouse report (Report ID 2) to the connected host, if any. */
-    fun sendMouseReport(report: ByteArray): Boolean =
-        send(HidDescriptor.REPORT_ID_MOUSE, report)
-
     private fun send(reportId: Int, report: ByteArray): Boolean {
         val hid = hidDevice ?: return false
         val device = host ?: return false
         val ok = hid.sendReport(device, reportId, report)
         val hex = report.joinToString(",") { "%02X".format(it) }
-        when {
-            !ok -> Log.w(TAG, "sendReport(id=$reportId $hex) failed")
-            reportId == HidDescriptor.REPORT_ID_KEYBOARD -> Log.d(TAG, "sendReport(kbd $hex)")
-            else -> Log.v(TAG, "sendReport(mouse $hex)") // ~125 Hz: verbose only
-        }
+        if (ok) Log.d(TAG, "sendReport(id=$reportId $hex)") else Log.w(TAG, "sendReport(id=$reportId $hex) failed")
         return ok
     }
 
@@ -122,7 +114,7 @@ class HidManager(context: Context) {
             hidDevice = hid
             val sdp = BluetoothHidDeviceAppSdpSettings(
                 "iPad Controller",
-                "Arrows + Touchpad",
+                "Arrows + Play",
                 "bluetooth-controller",
                 BluetoothHidDevice.SUBCLASS1_COMBO,
                 HidDescriptor.BYTES,
@@ -183,8 +175,7 @@ class HidManager(context: Context) {
             val hid = hidDevice ?: return
             when (id.toInt()) {
                 HidDescriptor.REPORT_ID_KEYBOARD -> hid.replyReport(device, type, id, HidDescriptor.keyboardReport())
-                HidDescriptor.REPORT_ID_MOUSE -> hid.replyReport(device, type, id, ByteArray(4))
-                else -> hid.reportError(device, BluetoothHidDevice.ERROR_RSP_INVALID_RPT_ID)
+                HidDescriptor.REPORT_ID_MOUSE -> hid.replyReport(device, type, id, ByteArray(4))                else -> hid.reportError(device, BluetoothHidDevice.ERROR_RSP_INVALID_RPT_ID)
             }
         }
     }
