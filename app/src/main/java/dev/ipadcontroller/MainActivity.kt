@@ -42,12 +42,19 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme {
                 val status by vm.connectionState.collectAsState()
+                val sensitivity by vm.sensitivity.collectAsState()
                 // §7.1 step 5: open the controller once the iPad connects.
                 if (status.state == ConnectionState.CONNECTED) {
                     ControllerScreen(
                         status = status,
+                        sensitivity = sensitivity,
                         onArrowPressed = vm::onArrowPressed,
                         onArrowReleased = vm::onArrowReleased,
+                        onTouchpadDown = vm::onTouchpadDown,
+                        onTouchpadMove = vm::onTouchpadMove,
+                        onTouchpadUp = vm::onTouchpadUp,
+                        onTouchpadCancel = vm::onTouchpadCancel,
+                        onSensitivityChange = vm::onSensitivityChange,
                     )
                 } else {
                     ConnectionScreen(

@@ -29,23 +29,27 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.ipadcontroller.hid.Arrow
 
-private val KEY_SIZE = 88.dp // RNF-05: >= 64 dp
 private val GAP = 8.dp
 
-/** Four arrow keys in a cross. Press = key down + short vibration, release/cancel = key up (SDD §6.1). */
+/**
+ * Four arrow keys in a cross. Press = key down + short vibration, release/cancel = key up (SDD §6.1).
+ * [keySize] must stay >= 64 dp (RNF-05).
+ */
 @Composable
 fun DPad(
     onPress: (Arrow) -> Unit,
     onRelease: (Arrow) -> Unit,
     modifier: Modifier = Modifier,
+    keySize: Dp = 88.dp,
 ) {
     val vibrate = rememberClickVibration()
     val key: @Composable (Arrow) -> Unit = { arrow ->
-        ArrowKey(arrow, onPress = { vibrate(); onPress(it) }, onRelease = onRelease)
+        ArrowKey(arrow, keySize, onPress = { vibrate(); onPress(it) }, onRelease = onRelease)
     }
     Column(
         modifier = modifier,
@@ -55,7 +59,7 @@ fun DPad(
         key(Arrow.UP)
         Row(horizontalArrangement = Arrangement.spacedBy(GAP)) {
             key(Arrow.LEFT)
-            Spacer(Modifier.size(KEY_SIZE))
+            Spacer(Modifier.size(keySize))
             key(Arrow.RIGHT)
         }
         key(Arrow.DOWN)
@@ -63,7 +67,7 @@ fun DPad(
 }
 
 @Composable
-private fun ArrowKey(arrow: Arrow, onPress: (Arrow) -> Unit, onRelease: (Arrow) -> Unit) {
+private fun ArrowKey(arrow: Arrow, size: Dp, onPress: (Arrow) -> Unit, onRelease: (Arrow) -> Unit) {
     val currentOnPress by rememberUpdatedState(onPress)
     val currentOnRelease by rememberUpdatedState(onRelease)
     var pressed by remember { mutableStateOf(false) }
@@ -72,7 +76,7 @@ private fun ArrowKey(arrow: Arrow, onPress: (Arrow) -> Unit, onRelease: (Arrow) 
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
-            .size(KEY_SIZE)
+            .size(size)
             .clip(RoundedCornerShape(20.dp))
             .background(if (pressed) colors.primary else colors.primaryContainer)
             .semantics { contentDescription = arrow.label }
@@ -91,7 +95,7 @@ private fun ArrowKey(arrow: Arrow, onPress: (Arrow) -> Unit, onRelease: (Arrow) 
     ) {
         Text(
             text = arrow.glyph,
-            fontSize = 44.sp,
+            fontSize = (size.value / 2).sp,
             color = if (pressed) colors.onPrimary else colors.onPrimaryContainer,
         )
     }

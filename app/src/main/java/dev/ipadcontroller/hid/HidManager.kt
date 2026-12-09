@@ -94,11 +94,23 @@ class HidManager(context: Context) {
     }
 
     /** Sends an 8-byte keyboard report (Report ID 1) to the connected host, if any. */
-    fun sendKeyboardReport(report: ByteArray): Boolean {
+    fun sendKeyboardReport(report: ByteArray): Boolean =
+        send(HidDescriptor.REPORT_ID_KEYBOARD, report)
+
+    /** Sends a 4-byte mouse report (Report ID 2) to the connected host, if any. */
+    fun sendMouseReport(report: ByteArray): Boolean =
+        send(HidDescriptor.REPORT_ID_MOUSE, report)
+
+    private fun send(reportId: Int, report: ByteArray): Boolean {
         val hid = hidDevice ?: return false
         val device = host ?: return false
-        val ok = hid.sendReport(device, HidDescriptor.REPORT_ID_KEYBOARD, report)
-        Log.d(TAG, "sendReport(kbd ${report.joinToString(",") { "%02X".format(it) }}) -> $ok")
+        val ok = hid.sendReport(device, reportId, report)
+        val hex = report.joinToString(",") { "%02X".format(it) }
+        when {
+            !ok -> Log.w(TAG, "sendReport(id=$reportId $hex) failed")
+            reportId == HidDescriptor.REPORT_ID_KEYBOARD -> Log.d(TAG, "sendReport(kbd $hex)")
+            else -> Log.v(TAG, "sendReport(mouse $hex)") // ~125 Hz: verbose only
+        }
         return ok
     }
 
